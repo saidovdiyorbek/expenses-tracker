@@ -40,6 +40,10 @@ class UserController(
     fun getOne(@PathVariable id: Long): UserResponse = service.getOne(id)
 
     @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping
+    fun getAll(pageable: Pageable): Page<UserResponse> = service.getAll(pageable)
+
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     fun update(@Valid @RequestBody update: UserUpdateRequest,
                @PathVariable id: Long) = service.update(id, update)

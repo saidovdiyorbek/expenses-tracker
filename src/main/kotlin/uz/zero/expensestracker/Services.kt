@@ -1,6 +1,8 @@
 package uz.zero.expensestracker
 
 import jakarta.transaction.Transactional
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.security.core.userdetails.UserDetailsService
 import org.springframework.security.crypto.password.PasswordEncoder
@@ -14,6 +16,7 @@ interface UserService{
     fun update(id: Long, update: UserUpdateRequest)
     fun delete(id: Long)
     fun updateStatus(hash: String)
+    fun getAll(pageable: Pageable): Page<UserResponse>
 }
 
 @Service
@@ -97,6 +100,17 @@ class UserServiceImpl(
 
     override fun updateStatus(hash: String) {
         TODO("Not yet implemented")
+    }
+
+    override fun getAll(pageable: Pageable): Page<UserResponse> {
+        return repository.findAll(pageable).map { user ->
+            UserResponse(
+                id = user.id!!,
+                phoneNumber = user.phoneNumber,
+                firstName = user.firstName,
+                lastName = user.lastName,
+            )
+        }
     }
 }
 
