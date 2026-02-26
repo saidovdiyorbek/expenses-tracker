@@ -75,3 +75,23 @@ data class UserUpdateRequest(
     val firstName: String? = null,
     val lastName: String? = null,
 )
+
+data class CreateCategoryDto(
+    @field:NotBlank(message = "Category name is required")
+    @field:Size(min = 4, max = 50, message = "Category name.min.max")
+    val name: String,
+    val description: String? = null,
+)
+
+data class CategoryResponse(
+    val id: Long,
+    val name: String,
+    val description: String? = null,
+)
+
+data class CategoryUpdateRequest(
+    @field:NotBlank(message = "Category name is required")
+    @field:Size(min = 4, max = 50, message = "Category name.min.max")
+    val name: String? = null,
+    val description: String? = null,
+)

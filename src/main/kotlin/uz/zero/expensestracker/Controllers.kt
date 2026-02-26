@@ -1,6 +1,8 @@
 package uz.zero.expensestracker
 
 import jakarta.validation.Valid
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
@@ -50,4 +52,37 @@ class UserController(
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/update-status/{hash}")
     fun updateStatus(@PathVariable hash: String) = service.updateStatus(hash)
+}
+
+@RestController
+@RequestMapping("/api/v1/categories")
+class CategoryController(
+    private val service: CategoryService
+){
+
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping
+    fun create(@Valid @RequestBody create: CreateCategoryDto) = service.create(create)
+
+
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @GetMapping("/{id}")
+    fun getOne(@PathVariable id: Long): CategoryResponse = service.getOne(id)
+
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @GetMapping
+    fun getAll(pageable: Pageable): Page<CategoryResponse> = service.getAll(pageable)
+
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/{id}")
+    fun update(@Valid @RequestBody update: CategoryUpdateRequest,
+               @PathVariable id: Long) = service.update(id, update)
+
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @DeleteMapping("/{id}")
+    fun delete(@PathVariable id: Long) = service.delete(id)
+
 }

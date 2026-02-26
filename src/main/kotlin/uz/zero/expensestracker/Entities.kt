@@ -49,7 +49,7 @@ class User(
 @Entity
 class Category(
     @Column(unique = true) var name: String,
-    var description: String? = null,
+    @Column(columnDefinition = "TEXT") var description: String? = null,
 ) : BaseEntity()
 
 @Entity

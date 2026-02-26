@@ -117,3 +117,77 @@ class CustomUserService(
         }  ?: throw UserNotFoundException()
     }
 }
+
+//CategoryService
+interface CategoryService {
+    fun create(create: CreateCategoryDto)
+    fun getOne(id: Long): CategoryResponse
+    fun update(id: Long, update: CategoryUpdateRequest)
+    fun delete(id: Long)
+    fun getAll(pageable: Pageable): Page<CategoryResponse>
+}
+
+@Service
+class CategoryServiceImpl(
+    private val repository: CategoryRepository
+) : CategoryService {
+    override fun create(create: CreateCategoryDto) {
+        repository.existsCategoryByNameAndDeletedFalse(create.name).takeIf { it == true}?.let {
+            throw CategoryAlreadyExistsException()
+        }
+        repository.save(
+            Category(
+                create.name,
+                create.description,
+            )
+        )
+    }
+
+    override fun getOne(id: Long): CategoryResponse {
+        repository.findByIdAndDeletedFalse(id)?.let { category ->
+            return CategoryResponse(
+                id = category.id!!,
+                name = category.name,
+                description = category.description,
+            )
+        }
+        throw CategoryNotFoundException()
+    }
+
+    override fun update(id: Long, update: CategoryUpdateRequest) {
+        repository.findByIdAndDeletedFalse(id)?.let { category ->
+            update.run {
+                this.name?.let { name ->
+                    repository.existsCategoryByNameAndDeletedFalse(name).takeIf { it }?.let {
+                        throw CategoryAlreadyExistsException()
+                    }
+                    category.name = name
+                }
+                this.description?.let { description ->
+                    category.description = description
+                }
+            }
+            repository.save(category)
+            return
+        }
+        throw CategoryNotFoundException()
+    }
+
+    override fun delete(id: Long) {
+        repository.findByIdAndDeletedFalse(id)?.let { category ->
+            repository.trash(id)
+            return
+        }
+        throw CategoryNotFoundException()
+    }
+
+    override fun getAll(pageable: Pageable): Page<CategoryResponse> {
+        return repository.findAll(pageable).map { category ->
+            CategoryResponse(
+                id = category.id!!,
+                name = category.name,
+                description = category.description,
+            )
+        }
+    }
+}
