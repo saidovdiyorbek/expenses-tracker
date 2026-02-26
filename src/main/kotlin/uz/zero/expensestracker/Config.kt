@@ -7,6 +7,8 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.support.ResourceBundleMessageSource
 import org.springframework.data.domain.AuditorAware
+import org.springframework.data.jpa.repository.config.EnableJpaAuditing
+import org.springframework.security.authentication.AnonymousAuthenticationToken
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 import org.springframework.security.crypto.password.PasswordEncoder
@@ -58,11 +60,17 @@ class MyConfiguration{
 }
 
 @Configuration
+@EnableJpaAuditing
 class AuditConfig{
 
     @Bean
     fun auditorAware(): AuditorAware<String> {
         return AuditorAware {
+            val authentication = SecurityContextHolder.getContext().authentication
+
+            if(authentication == null || !authentication.isAuthenticated || authentication is AnonymousAuthenticationToken) {
+                return@AuditorAware Optional.of("SYSTEM")
+            }
             Optional.ofNullable(
                 SecurityContextHolder.getContext().authentication.name ?: "system"
             )
