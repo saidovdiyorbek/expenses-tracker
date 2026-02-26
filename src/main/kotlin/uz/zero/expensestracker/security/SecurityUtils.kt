@@ -1,12 +1,10 @@
-﻿package dasturlash.warehouse_zero.security
+﻿package uz.zero.expensestracker.security
 
-import dasturlash.warehouse_zero.EmployeeNotAuthenticatedException
-import dasturlash.warehouse_zero.Role
-import dasturlash.warehouse_zero.Status
-import dasturlash.warehouse_zero.UserDetailsResponse
-import jakarta.persistence.criteria.Root
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.stereotype.Component
+import uz.zero.expensestracker.Role
+import uz.zero.expensestracker.UserDetailsResponse
+import uz.zero.expensestracker.UserNotAuthenticatedException
 
 @Component
 class SecurityUtils {
@@ -18,12 +16,12 @@ class SecurityUtils {
 
     fun getCurrentUserId(): Long{
         return getCurrentUser()?.id
-            ?: throw EmployeeNotAuthenticatedException()
+            ?: throw UserNotAuthenticatedException()
     }
 
     fun getCurrentUserName(): String {
         return getCurrentUser()?.username
-            ?: throw EmployeeNotAuthenticatedException()
+            ?: throw UserNotAuthenticatedException()
     }
 
     fun getCurrentUserRole(): Role {
