@@ -23,8 +23,7 @@ class ConfigService(
             .cors { it.disable() }
             .authorizeHttpRequests {
                 it
-                    .requestMatchers("/api/auth/login").permitAll()
-                    .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                    .requestMatchers("/api/v1/auth/login").permitAll()
                     .anyRequest().authenticated()
             }
             .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
