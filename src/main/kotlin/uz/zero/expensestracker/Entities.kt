@@ -5,9 +5,11 @@ import jakarta.persistence.Entity
 import jakarta.persistence.EntityListeners
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
+import jakarta.persistence.FetchType
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
+import jakarta.persistence.ManyToOne
 import jakarta.persistence.MappedSuperclass
 import jakarta.persistence.Table
 import jakarta.persistence.Temporal
@@ -18,6 +20,7 @@ import org.springframework.data.annotation.CreatedDate
 import org.springframework.data.annotation.LastModifiedBy
 import org.springframework.data.annotation.LastModifiedDate
 import org.springframework.data.jpa.domain.support.AuditingEntityListener
+import java.math.BigDecimal
 import java.util.Date
 
 @MappedSuperclass
@@ -41,4 +44,21 @@ class User(
     @Column(nullable = false) var password: String,
     @Enumerated(EnumType.STRING)
     @Column(nullable = false) var role: Role,
+) : BaseEntity()
+
+@Entity
+class Category(
+    @Column(unique = true) var name: String,
+    @Column(columnDefinition = "TEXT") var description: String? = null,
+) : BaseEntity()
+
+@Entity
+class Transaction(
+    var title: String,
+    @ManyToOne(fetch = FetchType.LAZY)
+    var user: User,
+    @ManyToOne(fetch = FetchType.LAZY)
+    var category: Category,
+    var amount: BigDecimal,
+    var description: String? = null,
 ) : BaseEntity()

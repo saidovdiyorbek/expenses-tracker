@@ -67,6 +67,9 @@ sealed class ExpensesAppException(message: String? = null) : RuntimeException() 
         )
     }
 }
+class PhoneNumberAlreadyExistsException() : ExpensesAppException() {
+    override fun errorType() = ErrorCode.PHONE_NUMBER_ALREADY_EXISTS
+}
 class UserNotAuthenticatedException() : ExpensesAppException() {
     override fun errorType() = ErrorCode.USER_NOT_AUTHENTICATED
 }
@@ -78,4 +81,10 @@ class InvalidPasswordException() : ExpensesAppException() {
 }
 class UserAlreadyExistsException() : ExpensesAppException() {
     override fun errorType() = ErrorCode.USER_ALREADY_EXISTS
+}
+class CategoryAlreadyExistsException() : ExpensesAppException(){
+    override fun errorType() = ErrorCode.CATEGORY_ALREADY_EXISTS
+}
+class CategoryNotFoundException() : ExpensesAppException() {
+    override fun errorType() = ErrorCode.CATEGORY_NOT_FOUND
 }
