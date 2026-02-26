@@ -46,4 +46,5 @@ interface UserRepository : BaseRepository<User>{
 
     fun findByPhoneNumberAndDeletedFalse(phoneNumber: String): User?
     fun findByPhoneNumber(phoneNumber: String): User?
+    fun existsByPhoneNumber(phoneNumber: String): Boolean
 }

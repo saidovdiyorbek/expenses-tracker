@@ -67,6 +67,9 @@ sealed class ExpensesAppException(message: String? = null) : RuntimeException() 
         )
     }
 }
+class PhoneNumberAlreadyExistsException() : ExpensesAppException() {
+    override fun errorType() = ErrorCode.PHONE_NUMBER_ALREADY_EXISTS
+}
 class UserNotAuthenticatedException() : ExpensesAppException() {
     override fun errorType() = ErrorCode.USER_NOT_AUTHENTICATED
 }

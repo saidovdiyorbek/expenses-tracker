@@ -1,5 +1,8 @@
 package uz.zero.expensestracker
 
+import jakarta.transaction.Transactional
+import org.springframework.security.core.userdetails.UserDetails
+import org.springframework.security.core.userdetails.UserDetailsService
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
 import uz.zero.expensestracker.security.JwtService
@@ -7,6 +10,10 @@ import uz.zero.expensestracker.security.JwtService
 interface UserService{
     fun login(request: LoginRequest): JwtResponse
     fun register(create: UserCreateDto)
+    fun getOne(id: Long): UserResponse
+    fun update(id: Long, update: UserUpdateRequest)
+    fun delete(id: Long)
+    fun updateStatus(hash: String)
 }
 
 @Service
@@ -26,18 +33,87 @@ class UserServiceImpl(
 
         return JwtResponse(token)
     }
-
+    @Transactional
     override fun register(create: UserCreateDto) {
-        repository.findByPhoneNumber(create.phoneNumber)?.let {
+        try{
+            repository.findByPhoneNumber(create.phoneNumber)?.let {
                 throw UserAlreadyExistsException()
-        }
+            }
 
-        repository.save(User(
-            create.firstName,
-            create.lastName,
-            create.phoneNumber,
-            passwordEncoder.encode(create.password),
-            Role.ROLE_USER
-        ))
+            repository.save(
+                User(
+                    create.firstName!!,
+                    create.lastName!!,
+                    create.phoneNumber,
+                    passwordEncoder.encode(create.password),
+                    Role.ROLE_USER
+                )
+            )
+        }catch (e: Exception){
+            println(e.message)
+        }
+    }
+
+    override fun getOne(id: Long): UserResponse {
+        repository.findByIdAndDeletedFalse(id)?.let { user ->
+            return UserResponse(
+                id = user.id!!,
+                phoneNumber = user.phoneNumber,
+                firstName = user.firstName,
+                lastName = user.lastName,
+            )
+        }
+        throw UserNotFoundException()
+    }
+    @Transactional
+    override fun update(id: Long, update: UserUpdateRequest) {
+        repository.findByIdAndDeletedFalse(id)?.let { user ->
+            update.run {
+                this.phoneNumber?.let { phone ->
+                    repository.existsByPhoneNumber(phone).takeIf { it }?.let {throw PhoneNumberAlreadyExistsException() }
+                    user.phoneNumber = phone
+                }
+                this.firstName?.let { firstName ->
+                    user.firstName = firstName
+                }
+                this.lastName?.let { lastName ->
+                    user.lastName = lastName
+                }
+                repository.save(user)
+                return
+            }
+        }
+        throw UserNotFoundException()
+    }
+
+    @Transactional
+    override fun delete(id: Long) {
+        repository.findByIdAndDeletedFalse(id)?.let { user ->
+            repository.trash(id)
+            return
+        }
+        throw UserNotFoundException()
+    }
+
+    override fun updateStatus(hash: String) {
+        TODO("Not yet implemented")
+    }
+}
+
+@Service
+class CustomUserService(
+    private val repository: UserRepository
+) : UserDetailsService {
+    override fun loadUserByUsername(phoneNumber: String): UserDetails {
+        return repository.findByPhoneNumberAndDeletedFalse(phoneNumber)?.let {
+            UserDetailsResponse(
+                id = it.id!!,
+                phoneNumber = it.phoneNumber,
+                firstName = it.firstName,
+                lastName = it.lastName,
+                role = it.role,
+                mypassword = it.password
+            )
+        }  ?: throw UserNotFoundException()
     }
 }
